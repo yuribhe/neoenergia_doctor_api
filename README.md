@@ -1,71 +1,169 @@
-# Projeto Molde Banco Comercial
+# NeoEnergia Doctor API
 
-Template de aplicação FastAPI para um projeto de banco comercial com arquitetura básica e integração com Oracle.
+Backend template project built with FastAPI using a layered architecture pattern and Poetry for dependency management.
 
-## Visão geral
+---
 
-Aplicação com:
-- FastAPI como framework web
-- Uvicorn como servidor ASGI
-- SQLAlchemy para ORM
-- oracledb para conexão com banco Oracle
-- python-dotenv para carregamento de variáveis de ambiente
+# Overview
 
-## Estrutura principal
+This project provides a modern backend foundation for enterprise-grade APIs using:
 
-- `app/main.py` - ponto de entrada da aplicação FastAPI
-- `app/api/v1/rotas.py` - definições de rotas e modelos de requisição
-- `app/core/configuracao.py` - leitura das variáveis de ambiente e montagem da string de conexão Oracle
-- `requirements.txt` - dependências do projeto
-- `.env.example` - exemplo de variáveis de ambiente
+- FastAPI
+- Poetry
+- SQLAlchemy
+- Oracle Database
+- Pydantic
+- Uvicorn
+- Layered Architecture / Clean Architecture approach
 
-## Pré-requisitos
+---
 
-- Python 3.12+
-- Oracle Instant Client / driver Oracle compatível (se for usar conexão Oracle local)
+# Tech Stack
 
-## Instalação
+- Python 3.11+
+- FastAPI
+- Uvicorn
+- SQLAlchemy
+- OracleDB
+- Poetry
+- Pydantic
+- python-dotenv
 
-1. Clone o repositório ou copie o projeto para sua máquina.
-2. Navegue até a pasta raiz do projeto:
+---
 
-```powershell
-cd "C:\RepoNeoEnergia\neoenergia_doctor_api"
+# Project Structure
+
+```text
+neoenergia_doctor_api/
+├── .venv/
+├── app/
+│   ├── api/
+│   │   ├── controllers/
+│   │   │   └── conta_controller.py
+│   │   │
+│   │   ├── requests/
+│   │   ├── responses/
+│   │   └── routes.py
+│   │
+│   ├── application/
+│   │   ├── dto/
+│   │   ├── services/
+│   │   └── use_cases/
+│   │
+│   ├── domain/
+│   │   ├── entities/
+│   │   └── repositories/
+│   │
+│   ├── infrastructure/
+│   │   ├── database/
+│   │   ├── repositories/
+│   │   └── external/
+│   │
+│   ├── core/
+│   │   ├── config/
+│   │   ├── exceptions/
+│   │   └── security/
+│   │
+│   └── main.py
+│
+├── scripts/
+│   └── start-with-swagger.ps1
+│
+├── pyproject.toml
+├── poetry.lock
+├── .env.example
+├── .gitignore
+└── README.md
 ```
 
-3. Crie um ambiente virtual na raiz (opcional, mas recomendado):
+---
+
+# Prerequisites
+
+Before starting, make sure you have installed:
+
+- Python 3.11 or higher
+- Poetry
+- Oracle Instant Client (optional, if using Oracle locally)
+
+---
+
+# Installing Poetry
+
+Official documentation:
+
+- https://python-poetry.org/docs/
+
+Install Poetry using pipx:
 
 ```powershell
-py -m venv .venv
+py -m pip install --user pipx
+pipx install poetry
 ```
 
-4. Ative o ambiente virtual:
+Validate installation:
+
+```powershell
+poetry --version
+```
+
+---
+
+# Installing Dependencies
+
+Inside the project root directory:
+
+```powershell
+poetry install
+```
+
+This command will:
+
+- create the virtual environment
+- install all dependencies
+- generate/update the lock file
+
+---
+
+# Virtual Environment
+
+## Activate the virtual environment manually
+
+### PowerShell
 
 ```powershell
 .\.venv\Scripts\Activate.ps1
 ```
 
-5. Navegue até a pasta do backend:
+### CMD
 
-```powershell
-cd backend
+```cmd
+.venv\Scripts\activate.bat
 ```
 
-6. Instale as dependências:
+### Git Bash
 
-```powershell
-py -m pip install -r requirements.txt
+```bash
+source .venv/Scripts/activate
 ```
 
-## Variáveis de ambiente
+After activation, your terminal should display something similar to:
 
-Copie o arquivo de exemplo e ajuste os valores para o seu ambiente Oracle:
+```text
+(neoenergia-doctor-api-py3.14)
+```
+
+---
+
+# Environment Variables
+
+Copy the example environment file:
 
 ```powershell
 copy .env.example .env
 ```
 
-Edite o `.env` com os valores reais:
+Configure the following variables:
 
 - `ORACLE_HOST`
 - `ORACLE_PORT`
@@ -73,97 +171,138 @@ Edite o `.env` com os valores reais:
 - `ORACLE_USER`
 - `ORACLE_PASSWORD`
 
-## Estrutura de diretórios
+---
 
-A estrutura correta do projeto é:
+# Running the Application
 
-```
-C:\RepoNeoEnergia\neoenergia_doctor_api\
-├── .venv/                          (ambiente virtual - criado na raiz)
-├── backend/                         (implementação da API)
-│   ├── README.md
-│   ├── requirements.txt
-│   ├── app/
-│   ├── start-with-swagger.ps1
-│   └── ...
-└── ...
-```
-
-**Importante:** O `.venv` fica **fora** da pasta `backend`, na raiz do projeto. Quando você estiver dentro de `backend` e precisar ativar a virtual environment, use `..\.venv\Scripts\Activate.ps1`.
-
-## Executando a aplicação
-
-Certifique-se de que o ambiente virtual está ativado (você deve ver `(.venv)` no início do seu prompt do PowerShell).
-
-No PowerShell, execute:
+## Option 1 — Using the activated virtual environment
 
 ```powershell
-py -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 ```
-
-A aplicação ficará disponível em:
-
-- `http://127.0.0.1:8000`
-- Documentação automática: `http://127.0.0.1:8000/docs`
-
-### Abrir Swagger automaticamente no start inicial
-
-Se quiser abrir o Swagger no navegador apenas quando o servidor iniciar, use o script:
-
-```powershell
-.\start-with-swagger.ps1
-```
-
-Ele inicia o Uvicorn em background e abre `http://127.0.0.1:8000/docs` apenas uma vez.
-
-## Comandos rápidos
-
-```powershell
-cd "C:\RepoNeoEnergia\neoenergia_doctor_api"
-py -m venv .venv
-.\.venv\Scripts\Activate.ps1
-cd backend
-py -m pip install -r requirements.txt
-copy .env.example .env
-py -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
-```
-
-## API disponível
-
-### Saúde da aplicação
-
-- `GET /`
-- Retorna:
-  - `{"status": "API funcionando"}`
-
-### Criar conta
-
-- `POST /api/v1/contas`
-- Corpo JSON de exemplo:
-
-```json
-{
-  "titular": "João Silva",
-  "saldo_inicial": 1000.0
-}
-```
-
-- Retorno esperado:
-
-```json
-{
-  "mensagem": "Conta criada com sucesso",
-  "titular": "João Silva",
-  "saldo": 1000.0
-}
-```
-
-## Observações
-
-- A implementação atual de `POST /api/v1/contas` retorna uma resposta simulada. Para integração real, complete a camada de domínio e persistência.
-- Se `py` estiver funcionando no PowerShell, use `py` para executar comandos Python e instalar pacotes.
-- Se preferir usar `python` diretamente, adicione o executável Python ao `PATH` do Windows.
 
 ---
 
-Projeto gerado para documentar a execução e os endpoints disponíveis no template FastAPI.
+## Option 2 — Using Poetry directly
+
+```powershell
+poetry run python -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
+
+---
+
+## Option 3 — Using the PowerShell Script
+
+```powershell
+.\scripts\start-with-swagger.ps1
+```
+
+This script:
+
+- starts the FastAPI server
+- waits until Swagger becomes available
+- automatically opens Swagger UI in the browser
+
+---
+
+# Swagger Documentation
+
+Available at:
+
+- http://127.0.0.1:8000/docs
+
+---
+
+# Available Endpoints
+
+## Health Check
+
+### GET /
+
+Response:
+
+```json
+{
+    "status": "API functioning"
+}
+```
+
+# Development Tools
+
+## Install Development Dependencies
+
+```powershell
+poetry add pytest black flake8 isort --group dev
+```
+
+---
+
+# Code Formatting
+
+## Format code using Black
+
+```powershell
+poetry run black .
+```
+
+---
+
+## Organize imports using isort
+
+```powershell
+poetry run isort .
+```
+
+---
+
+## Run lint validation
+
+```powershell
+poetry run flake8 .
+```
+
+---
+
+# VS Code Recommendations
+
+Recommended extensions:
+
+- Python
+- Black Formatter
+- isort
+- Material Icon Theme
+
+Recommended interpreter:
+
+```text
+.venv\Scripts\python.exe
+```
+
+---
+
+# Notes
+
+- The project structure was designed to support scalability and enterprise integrations.
+- Oracle integration can be implemented inside the infrastructure layer.
+- Controllers should only orchestrate requests and responses.
+- Business rules should remain inside the application/domain layers.
+
+---
+
+# Future Improvements
+
+- JWT Authentication
+- Docker Support
+- CI/CD Pipelines
+- Unit and Integration Tests
+- Repository Pattern
+- Dependency Injection
+- OpenTelemetry / Logging
+- Background Jobs
+- Async Database Support
+
+---
+
+# License
+
+Internal enterprise project template.
