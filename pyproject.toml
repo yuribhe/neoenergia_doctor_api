@@ -1,7 +1,7 @@
 [project]
 name = "neoenergia-doctor-api"
-version = "0.1.0"
-description = "Back-end Doctor Project"
+version = "1.0.0"
+description = "D.O.C.T.O.R - Diagnostic and Optimization Control Tool for Operational Reliability. API para análise de desempenho de parques eólicos e solares, integração com PI System e Oracle"
 authors = [
     {name = "Yuri Renato Penido de Oliveira Moraes",email = "yuri.moraes@radixeng.com"}
 ]

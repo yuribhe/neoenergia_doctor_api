@@ -1,12 +1,12 @@
 # NeoEnergia Doctor API
 
-Backend template project built with FastAPI using a layered architecture pattern and Poetry for dependency management.
+Backend da plataforma **D.O.C.T.O.R** (Diagnostic and Optimization Control Tool for Operational Reliability) - Ferramenta para análise de desempenho de parques eólicos e solares, integração com sistemas PI e Oracle.
 
 ---
 
 # Overview
 
-This project provides a modern backend foundation for enterprise-grade APIs using:
+Este projeto implementa um backend moderno e escalável para análise de desempenho de ativos de geração distribuída (solar e eólico) utilizando:
 
 - FastAPI
 - Poetry
@@ -223,9 +223,51 @@ Response:
 
 ```json
 {
-    "status": "API functioning"
+    "status": "API DOCTOR funcionando"
 }
 ```
+
+## Alarmes (D.O.C.T.O.R)
+
+### GET /api/alarmes/ativos
+
+Lista todos os ativos disponíveis (solar e eólico)
+
+Response:
+
+```json
+{
+    "solar": [
+        { "label": "P001_ZINV1", "value": "P001_ZINV1" },
+        { "label": "P001_ZINV2", "value": "P001_ZINV2" }
+    ],
+    "eolica": [{ "label": "AER_001", "value": "AER_001" }]
+}
+```
+
+### GET /api/alarmes/projetos
+
+Lista todos os projetos disponíveis (solar e eólico)
+
+### POST /api/alarmes/analise
+
+Realiza análise de alarmes com base em filtros.
+
+Request:
+
+```json
+{
+    "tecnologia": "solar",
+    "visao": "asset",
+    "selecao": "P001_ZINV1",
+    "data_inicio": "2026-06-01T00:00:00",
+    "data_fim": "2026-06-09T23:59:59"
+}
+```
+
+Response inclui: KPIs, gráficos Pareto, histórico, lista de alarmes detalhados e matriz de risco.
+
+---
 
 # Development Tools
 
