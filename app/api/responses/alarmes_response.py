@@ -34,6 +34,39 @@ class DadoGrafico(BaseModel):
     percentual_acumulado: Optional[List[float]] = None
 
 
+class MatrizRiscoItem(BaseModel):
+    descricao: str
+    frequencia: int
+    duracao_media: float
+    perda_total: float
+
+
+class HeatmapData(BaseModel):
+    dias: List[str]
+    horas: List[int]
+    dados: List[List[int]]
+
+
+class ConsolidadoItem(BaseModel):
+    macrogrupo: str
+    cod_cause: str
+    caracterizacao: str
+    qtd_ocorrencias: int
+    duracao_total_h: float
+    energia_perdida_total: float
+
+
+class DetalhadoItem(BaseModel):
+    id: str
+    data_inicio: str
+    data_fim: str
+    descricao: str
+    duracao: float
+    perda: float
+    macrogrupo: str
+    severidade: str
+
+
 class AlarmesAnaliseResponse(BaseModel):
     """Response completo da análise de alarmes"""
 
@@ -46,11 +79,20 @@ class AlarmesAnaliseResponse(BaseModel):
     # Dados para gráfico de histórico
     historico: DadoGrafico
 
+    # Dados para heatmap
+    heatmap: HeatmapData
+
+    # Tabela consolidada
+    consolidado: List[ConsolidadoItem]
+
+    # Tabela detalhada
+    detalhado: List[DetalhadoItem]
+
     # Lista de alarmes detalhados
     alarmes: List[AlarmeItem]
 
     # Dados de risco (frequência vs duração)
-    matriz_risco: List[dict]
+    matriz_risco: List[MatrizRiscoItem]
 
 
 class ListaAtivosResponse(BaseModel):

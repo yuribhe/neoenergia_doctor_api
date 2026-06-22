@@ -3,10 +3,14 @@ from fastapi import APIRouter
 from app.api.requests.alarmes_request import FiltroAlarmesRequest
 from app.api.responses.alarmes_response import (
     AlarmesAnaliseResponse,
+    ConsolidadoItem,
     DadoGrafico,
+    DetalhadoItem,
+    HeatmapData,
     KPIAlarmes,
     ListaAtivosResponse,
     ListaProjetosResponse,
+    MatrizRiscoItem,
 )
 from app.api.utils.chart_generator import (
     gerar_gantt_chart,
@@ -68,8 +72,11 @@ def analisar_alarmes(filtro: FiltroAlarmesRequest):
         pareto_duracao=DadoGrafico(**resultado["pareto_duracao"]),
         pareto_energia=DadoGrafico(**resultado["pareto_energia"]),
         historico=DadoGrafico(**resultado["historico"]),
+        heatmap=HeatmapData(**resultado["heatmap"]),
+        consolidado=[ConsolidadoItem(**item) for item in resultado["consolidado"]],
+        detalhado=[DetalhadoItem(**item) for item in resultado["detalhado"]],
         alarmes=resultado["alarmes"],
-        matriz_risco=resultado["matriz_risco"],
+        matriz_risco=[MatrizRiscoItem(**item) for item in resultado["matriz_risco"]],
     )
 
 
@@ -78,44 +85,26 @@ def gerar_heatmap(filtro: FiltroAlarmesRequest):
     """
     Gera heatmap de falhas por dia e hora como imagem base64
     """
-    # Dados mockados para demonstração
-    dados_heatmap = [
-        {"dia": "Monday", "hora": 0, "ocorrencias": 0},
-        {"dia": "Monday", "hora": 5, "ocorrencias": 1},
-        {"dia": "Monday", "hora": 10, "ocorrencias": 0},
-        {"dia": "Monday", "hora": 15, "ocorrencias": 2},
-        {"dia": "Monday", "hora": 20, "ocorrencias": 1},
-        {"dia": "Tuesday", "hora": 0, "ocorrencias": 1},
-        {"dia": "Tuesday", "hora": 5, "ocorrencias": 0},
-        {"dia": "Tuesday", "hora": 10, "ocorrencias": 3},
-        {"dia": "Tuesday", "hora": 15, "ocorrencias": 1},
-        {"dia": "Tuesday", "hora": 20, "ocorrencias": 2},
-        {"dia": "Wednesday", "hora": 0, "ocorrencias": 0},
-        {"dia": "Wednesday", "hora": 5, "ocorrencias": 0},
-        {"dia": "Wednesday", "hora": 10, "ocorrencias": 1},
-        {"dia": "Wednesday", "hora": 15, "ocorrencias": 0},
-        {"dia": "Wednesday", "hora": 20, "ocorrencias": 0},
-        {"dia": "Thursday", "hora": 0, "ocorrencias": 0},
-        {"dia": "Thursday", "hora": 5, "ocorrencias": 2},
-        {"dia": "Thursday", "hora": 10, "ocorrencias": 1},
-        {"dia": "Thursday", "hora": 15, "ocorrencias": 3},
-        {"dia": "Thursday", "hora": 20, "ocorrencias": 2},
-        {"dia": "Friday", "hora": 0, "ocorrencias": 1},
-        {"dia": "Friday", "hora": 5, "ocorrencias": 0},
-        {"dia": "Friday", "hora": 10, "ocorrencias": 2},
-        {"dia": "Friday", "hora": 15, "ocorrencias": 1},
-        {"dia": "Friday", "hora": 20, "ocorrencias": 0},
-        {"dia": "Saturday", "hora": 0, "ocorrencias": 0},
-        {"dia": "Saturday", "hora": 5, "ocorrencias": 1},
-        {"dia": "Saturday", "hora": 10, "ocorrencias": 2},
-        {"dia": "Saturday", "hora": 15, "ocorrencias": 0},
-        {"dia": "Saturday", "hora": 20, "ocorrencias": 1},
-        {"dia": "Sunday", "hora": 0, "ocorrencias": 2},
-        {"dia": "Sunday", "hora": 5, "ocorrencias": 0},
-        {"dia": "Sunday", "hora": 10, "ocorrencias": 1},
-        {"dia": "Sunday", "hora": 15, "ocorrencias": 3},
-        {"dia": "Sunday", "hora": 20, "ocorrencias": 2},
-    ]
+    resultado = AlarmesUseCase.analisar_alarmes(
+        tecnologia=filtro.tecnologia,
+        visao=filtro.visao,
+        selecao=filtro.selecao,
+        data_inicio=filtro.data_inicio,
+        data_fim=filtro.data_fim,
+    )
+
+    heatmap = resultado.get("heatmap", {})
+    dias = heatmap.get("dias", [])
+    horas = heatmap.get("horas", [])
+    dados = heatmap.get("dados", [])
+
+    dados_heatmap = []
+    for idx_dia, dia in enumerate(dias):
+        for idx_hora, hora in enumerate(horas):
+            ocorrencias = 0
+            if idx_dia < len(dados) and idx_hora < len(dados[idx_dia]):
+                ocorrencias = dados[idx_dia][idx_hora]
+            dados_heatmap.append({"dia": dia, "hora": hora, "ocorrencias": ocorrencias})
 
     img_base64 = gerar_heatmap_falhas(dados_heatmap)
     return {"imagem": f"data:image/png;base64,{img_base64}"}
@@ -126,16 +115,15 @@ def gerar_matriz_risco_endpoint(filtro: FiltroAlarmesRequest):
     """
     Gera matriz de risco (Frequência vs Duração) como imagem base64
     """
-    dados_risco = [
-        {"frequencia": 1, "duracao": 0.5, "count": 2, "label": "Macrogrupo"},
-        {
-            "frequencia": 2,
-            "duracao": 1.5,
-            "count": 1,
-            "label": "Sistema de Temperatura / Ventilação",
-        },
-        {"frequencia": 5, "duracao": 14.2, "count": 3, "label": "Isolamento Fault"},
-    ]
+    resultado = AlarmesUseCase.analisar_alarmes(
+        tecnologia=filtro.tecnologia,
+        visao=filtro.visao,
+        selecao=filtro.selecao,
+        data_inicio=filtro.data_inicio,
+        data_fim=filtro.data_fim,
+    )
+
+    dados_risco = resultado.get("matriz_risco", [])
 
     img_base64 = gerar_matriz_risco(dados_risco)
     return {"imagem": f"data:image/png;base64,{img_base64}"}

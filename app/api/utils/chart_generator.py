@@ -63,9 +63,14 @@ def gerar_matriz_risco(dados_risco: list[dict[str, Any]]) -> str:
     fig, ax = plt.subplots(figsize=(7.4, 4.2))
 
     x = [float(item.get("frequencia", 0)) for item in dados_risco]
-    y = [float(item.get("duracao", 0)) for item in dados_risco]
-    s = [max(80, float(item.get("count", 1)) * 120) for item in dados_risco]
-    labels = [str(item.get("label", "")) for item in dados_risco]
+    y = [
+        float(item.get("duracao", item.get("duracao_media", 0))) for item in dados_risco
+    ]
+    s = [
+        max(80, float(item.get("count", item.get("perda_total", 1))) * 0.6)
+        for item in dados_risco
+    ]
+    labels = [str(item.get("label", item.get("descricao", ""))) for item in dados_risco]
 
     scatter = ax.scatter(
         x, y, s=s, c=y, cmap="YlOrRd", alpha=0.8, edgecolors="white", linewidths=1
@@ -248,6 +253,70 @@ def gerar_curtailment_projeto(
     ax.set_xlabel("Curtailment (%)")
     ax.set_title(title, fontsize=12, weight="bold")
     ax.grid(axis="x", alpha=0.2)
+    fig.tight_layout()
+
+    return _fig_to_base64(fig)
+
+
+def gerar_heatmap_corrente_strings(
+    strings_labels: list[str], horas: list[int], matriz_corrente: list[list[float]]
+) -> str:
+    fig, ax = plt.subplots(figsize=(11.8, 3.2))
+
+    sns.heatmap(
+        np.array(matriz_corrente),
+        cmap="viridis",
+        linewidths=0.15,
+        cbar=True,
+        xticklabels=horas,
+        yticklabels=strings_labels,
+        ax=ax,
+    )
+
+    ax.set_title(
+        "Perfil de Corrente por String (Media Mensal)", fontsize=12, weight="bold"
+    )
+    ax.set_xlabel("Hora do Dia")
+    ax.set_ylabel("String")
+    fig.tight_layout()
+
+    return _fig_to_base64(fig)
+
+
+def gerar_boxplot_desvio_strings(
+    strings_labels: list[str], desvios_por_string: list[list[float]]
+) -> str:
+    fig, ax = plt.subplots(figsize=(11.8, 3.4))
+
+    bp = ax.boxplot(
+        desvios_por_string,
+        labels=strings_labels,
+        patch_artist=True,
+        showfliers=False,
+    )
+
+    palette = [
+        "#818cf8",
+        "#fb7185",
+        "#34d399",
+        "#c084fc",
+        "#fdba74",
+        "#22d3ee",
+        "#f472b6",
+        "#a3e635",
+    ]
+
+    for patch, color in zip(bp["boxes"], palette):
+        patch.set_facecolor(color)
+        patch.set_alpha(0.4)
+
+    ax.axhline(0, color="#6b7280", linestyle="--", linewidth=1)
+    ax.set_title(
+        "Dispersao de Desvios Relativos por String", fontsize=12, weight="bold"
+    )
+    ax.set_ylabel("Desvio Relativo (%)")
+    ax.set_xlabel("String")
+    ax.grid(axis="y", alpha=0.2)
     fig.tight_layout()
 
     return _fig_to_base64(fig)

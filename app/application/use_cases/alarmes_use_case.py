@@ -193,6 +193,53 @@ class AlarmesUseCase:
                 }
             )
 
+        # Heatmap (7 dias x 24 horas)
+        heatmap = {
+            "dias": [
+                "Monday",
+                "Tuesday",
+                "Wednesday",
+                "Thursday",
+                "Friday",
+                "Saturday",
+                "Sunday",
+            ],
+            "horas": list(range(24)),
+            "dados": [[random.randint(0, 2) for _ in range(24)] for _ in range(7)],
+        }
+
+        # Consolidado por macrogrupo
+        consolidado = []
+        for idx, (macrogrupo, total_duracao) in enumerate(sorted_duracao[:10], start=1):
+            energia_macro = macrogrupo_energia.get(macrogrupo, 0)
+            qtd = len([a for a in alarmes_lista if a["macrogrupo"] == macrogrupo])
+            consolidado.append(
+                {
+                    "macrogrupo": macrogrupo,
+                    "cod_cause": str(idx),
+                    "caracterizacao": f"Ocorrencias de {macrogrupo}",
+                    "qtd_ocorrencias": qtd,
+                    "duracao_total_h": round(total_duracao, 4),
+                    "energia_perdida_total": round(energia_macro, 2),
+                }
+            )
+
+        # Detalhado para tabela
+        detalhado = []
+        for alarme in alarmes_lista:
+            detalhado.append(
+                {
+                    "id": alarme["id"],
+                    "data_inicio": alarme["data_inicio"],
+                    "data_fim": alarme["data_fim"],
+                    "descricao": alarme["descricao"],
+                    "duracao": alarme["duracao_horas"],
+                    "perda": alarme["energia_perdida"],
+                    "macrogrupo": alarme["macrogrupo"],
+                    "severidade": alarme["severidade"],
+                }
+            )
+
         return {
             "kpis": {
                 "total_falhas": total_falhas,
@@ -215,6 +262,9 @@ class AlarmesUseCase:
                 "labels": historico_labels,
                 "values": [round(v, 2) for v in historico_values],
             },
+            "heatmap": heatmap,
+            "consolidado": consolidado,
+            "detalhado": detalhado,
             "alarmes": alarmes_lista,
             "matriz_risco": matriz_risco,
         }
